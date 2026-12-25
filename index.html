@@ -1,0 +1,15 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dawuhan Airport: Langit Bebas</title>
+<meta name="claude:search" content="Game simulator terbang bebas 3D berbahasa Indonesia di Dawuhan Airport. Pilih bush plane atau touring single, lepas landas dari bandara, jelajahi pegunungan, lalu mendarat. Kontrol keyboard dan sentuh.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="menu"><h1>Dawuhan Airport<small style="display:block;font-size:.4em">Langit Bebas, simulator terbang</small></h1><div id="pick"></div><button class="go" id="go" disabled>Memuat pesawat…</button>
+<div class="p hint">Paling mudah: tekan Lepas landas otomatis, belok dengan ← →, lalu Mendarat otomatis. Lepaskan tombol dan pesawat datar sendiri.</div></div>
+<div id="hud" hidden><div id="top"><div id="btns"><button id="to">Lepas landas otomatis</button><button id="ld">Mendarat otomatis</button><button id="more" aria-expanded="false">Menu</button><button id="fs">Layar penuh</button><button id="clean" aria-pressed="false">Sembunyikan HUD</button><div id="extra" hidden><button id="cam">Kamera</button><button id="flap">Flap: naik</button><button id="snd">Suara: nyala</button><button id="back">Hanggar</button></div></div></div>
+<canvas id="map" width="256" height="256" aria-label="Peta"></canvas><canvas id="pfd" width="720" height="110" aria-label="Instrumen"></canvas>
+<div class="p" id="msg"></div>
+<div class="p" id="thr"><div>Gas <b id="tp">0%</b></div><input id="t" type="range" min="0" max="100" value="0" aria-label="Gas"><button id="brake">Rem</button></div>
+<div class="p" id="stick" aria-label="Joystick"><div id="knob"></div></div></div>
+<div class="p" id="end" hidden><h2>Pesawat jatuh</h2><p id="why"></p><button class="go" id="again">Terbang lagi</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="game.js"></script></body></html>
