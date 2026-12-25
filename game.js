@@ -64,7 +64,7 @@ add(new T.BoxGeometry(52.4,8.5,.5),M(0x39444d),tc.x,term.max.y+5,term.min.z+1.35
 for(const x of[-22,22])add(new T.BoxGeometry(.6,5,.6),M(0x39444d),tc.x+x,term.max.y+1,term.min.z+1.4);boxes.push(new T.Box3().setFromObject(sg).expandByScalar(.5));
 for(const f of INFO)planes.push(prep(await load(f.id),f));reset();choose(0);$('go').disabled=false;$('go').textContent='Mulai terbang'}catch(e){$('go').textContent='Gagal memuat. Muat ulang halaman.';console.error(e)}})();
 /* suara */
-let ac,osc,gain,mute=false;function audio(){if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();osc.type='sawtooth';const f=ac.createBiquadFilter();f.frequency.value=320;gain=ac.createGain();gain.gain.value=0;osc.connect(f).connect(gain).connect(ac.destination);osc.start()}
+let ac,osc,osc2,gain,mute=false;function audio(){if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();osc.type='sawtooth';const f=ac.createBiquadFilter();f.frequency.value=1600;gain=ac.createGain();gain.gain.value=0;osc2=ac.createOscillator();osc2.type='square';const cp=ac.createDynamicsCompressor();osc2.connect(f);osc.connect(f).connect(gain).connect(cp).connect(ac.destination);osc.start();osc2.start()}
 $('go').onclick=()=>{setAuto(null);reset();state='fly';$('menu').hidden=true;$('hud').hidden=false;audio();document.activeElement.blur()};
 $('back').onclick=()=>{setAuto(null);state='menu';reset();choose(sel);$('menu').hidden=false;$('hud').hidden=true};
 let auto=null,leg=0;function setAuto(m){auto=m;leg=0;$('to').classList.toggle('on',m=='to');$('ld').classList.toggle('on',m=='ld')}
@@ -147,6 +147,6 @@ const lv=air?1:clamp((v-6)/10,0,1);a.lvl.rotation.x=a.tilt*lv;a.lvl.position.y=-
 const f=V(Math.sin(hdg),0,Math.cos(hdg)),far=cam.aspect<1?1.4:1,want=view==2?p.clone().add(V(f.z*20,4,-f.x*20)):p.clone().addScaledVector(f,(view?-9:-18)*far).add(V(0,(view?3.5:6-pit*8)*far,0));
 want.y=Math.max(want.y,1.5);cam.position.lerp(want,1-Math.exp(-dt*(view==2?20:7)));cam.position.addScaledVector(f,v*dt*Math.exp(-dt*7));cam.lookAt(p.x+f.x*8,p.y+2+Math.sin(pit)*8,p.z+f.z*8);
 draw()}
-if(ac){osc.frequency.value=45+thr*70+v*.3;gain.gain.value=mute||state!='fly'?0:.03+thr*.05}
+if(ac){osc.frequency.value=70+thr*90+v*.4;osc2.frequency.value=osc.frequency.value*2.01;gain.gain.value=mute||state!='fly'?0:.16+thr*.22}
 const c=state=='menu'?V(-300,0,RZ):p;sun.target.position.copy(c);sun.position.copy(c).add(V(-133,200,-80));sky.position.copy(cam.position);
 R.render(S,cam)});
