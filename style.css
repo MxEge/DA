@@ -91,3 +91,16 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(orientation:portrait){#map{justify-self:end;width:96px;height:96px}#top,#side{justify-self:end;width:96px}#btns{justify-content:center}#side{align-items:center;gap:6px;margin:0}}
 #cst{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px;padding:8px;margin-top:10px}#cst label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim);min-width:0}
 #cst input{width:100%;height:38px;border-radius:6px;border:1px solid var(--line);background:#0c1b2a;color:var(--txt);font:600 16px Barlow,sans-serif}#c1,#c2{padding:3px}#reg{padding:0 8px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+/* kuadran tuas gas */
+#thr,#thr.p{width:76px;padding:8px 6px;border-radius:14px;background:linear-gradient(#4a515a,#23272e);border:1px solid #7b838d;box-shadow:inset 0 1px 0 #ffffff40,0 4px 10px #0006;opacity:1}
+#thr>div:first-child{font-size:0}#tp{font:700 13px Barlow,monospace;color:#7dffa0;background:#07130c;padding:2px 6px;border-radius:4px;display:inline-block}
+#quad{--g:0;position:relative;height:150px;margin:8px 0;border-radius:8px;background:repeating-linear-gradient(#d7dde3 0 2px,transparent 2px 25%) left/12px 100% no-repeat,repeating-linear-gradient(#d7dde3 0 2px,transparent 2px 25%) right/12px 100% no-repeat,#15181d;box-shadow:inset 0 3px 8px #000}
+#quad::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:8px;margin-left:-4px;border-radius:4px;background:#000}
+#lever{position:absolute;left:50%;bottom:calc(var(--g)*(100% - 34px));width:0;height:34px;pointer-events:none}
+#lever i{position:absolute;left:-5px;top:14px;width:10px;height:28px;border-radius:4px;background:linear-gradient(90deg,#6d747c,#eef1f4,#6d747c)}
+#lever b{position:absolute;left:-26px;top:0;width:52px;height:24px;border-radius:12px 12px 7px 7px;background:linear-gradient(#f4f5f6,#9aa1a9 55%,#5d646d);box-shadow:0 5px 8px #000a}
+#lever b::after{content:"";position:absolute;left:8px;right:8px;top:9px;height:6px;background:repeating-linear-gradient(90deg,#444 0 2px,transparent 2px 5px)}
+#thr #t{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+#thr #brake{height:32px;margin:0;border-radius:8px;border:2px solid #ffd0c8;background:repeating-linear-gradient(135deg,#d92c20 0 8px,#9d160d 8px 16px);box-shadow:0 3px 0 #5a0c06}
+#thr #brake:active{transform:translateY(3px);box-shadow:none}
+@media(max-height:500px){#quad{height:80px}#thr #brake{height:24px}}

@@ -113,10 +113,18 @@ gearDown=want;gearPos=clamp(gearPos+(want?-dt:dt)/3,0,1);
 for(const[g,s]of a.gear){g.visible=gearPos<1;if(s==2)g.scale.y=Math.max(.001,1-clamp((gearPos-.75)/.25,0,1));else if(s)g.rotation.z=-s*gearPos*Math.PI/2;else g.rotation.x=-gearPos*Math.PI/2}}
 /* cat dan nomor registrasi untuk pesawat baling-baling */
 const PAINT={bush:['Paint_Yellow','Paint_Black','PK-DWA',-3.3],tour:['Paint_White','Paint_Teal','PK-DWB',-2.5]};
+function rigJet(scene){let d={c1:'#ffffff',reg:'PK-DWH'};try{Object.assign(d,JSON.parse(localStorage.getItem('cat2-jet')))}catch(e){}
+const list=[];scene.traverse(o=>{const m=o.isMesh&&o.material;if(m&&m.map&&m.map.image&&!list.includes(m))list.push(m)});
+/* tekstur cat: yang punya garis biru dan nomor di kotak ini */
+const src=list.find(m=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.drawImage(m.map.image,0,0,1024,1024);const q=x.getImageData(62,50,24,72).data;let n=0;for(let i=0;i<q.length;i+=4)if(q[i+2]>q[i]+30)n++;m.userData.base=c;return n>40});
+let cv,x;if(src){cv=document.createElement('canvas');cv.width=cv.height=1024;x=cv.getContext('2d');src.map.image=cv}
+const apply=()=>{list.forEach(m=>m.color.set(d.c1).convertSRGBToLinear());if(!src)return;x.drawImage(src.userData.base,0,0);
+for(const[cx,a]of[[74,-1],[218,1]]){x.fillStyle='#f0f0f0';x.fillRect(cx-12,50,24,72);x.save();x.translate(cx,86);x.rotate(a*Math.PI/2);x.fillStyle='#0f3a60';x.font='700 17px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d.reg,0,0,70);x.restore()}src.map.needsUpdate=true};
+apply();return{d,set(k,v){d[k]=v;apply();try{localStorage.setItem('cat2-jet',JSON.stringify(d))}catch(e){}}}}
 function rigCustom(scene,id){const[n1,n2,reg,z0]=PAINT[id],mats=[[],[]];scene.updateMatrixWorld(true);
 scene.traverse(o=>{if(o.isMesh){const n=o.material.name;if(n===n1)mats[0].push(o.material);if(n===n2)mats[1].push(o.material)}});
 const hex=a=>'#'+a[0].color.clone().convertLinearToSRGB().getHexString();
-let d={c1:hex(mats[0]),c2:hex(mats[1]),reg};try{Object.assign(d,JSON.parse(localStorage.getItem('cat-'+id)))}catch(e){}
+let d={c1:'#ffffff',c2:'#ffffff',reg};try{Object.assign(d,JSON.parse(localStorage.getItem('cat2-'+id)))}catch(e){}
 const cv=document.createElement('canvas');cv.width=512;cv.height=112;const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
 const cx=new T.Box3().setFromObject(scene).getCenter(V()).x,ray=new T.Raycaster(),hit=(s,y,z)=>{ray.set(V(cx+s*4,y,z),V(-s,0,0));const h=ray.intersectObject(scene,true)[0];return h&&Math.abs(h.point.x-cx)>.1?h.point.x:null};
 const ys=[];for(let y=.3;y<3;y+=.04)if(hit(1,y,z0)!==null)ys.push(y);const yc=ys.length?(ys[0]+ys[ys.length-1])/2:1.4,decals=[];
@@ -127,10 +135,10 @@ decals.forEach(m=>scene.add(m));
 const apply=()=>{[d.c1,d.c2].forEach((c,i)=>mats[i].forEach(m=>m.color.set(c).convertSRGBToLinear()));
 const k=new T.Color(d.c1),x=cv.getContext('2d');x.clearRect(0,0,512,112);x.font="700 96px 'Barlow Condensed',sans-serif";x.textAlign='center';x.textBaseline='middle';x.fillStyle=k.r*.3+k.g*.6+k.b*.1>.45?'#14202b':'#ffffff';x.fillText(d.reg,256,60,500);tex.needsUpdate=true};
 apply();if(document.fonts)document.fonts.load("700 96px 'Barlow Condensed'").then(apply).catch(()=>{});
-return{d,set(key,val){d[key]=val;apply();try{localStorage.setItem('cat-'+id,JSON.stringify(d))}catch(e){}}}}
-function showCustom(){const c=planes[sel].cst;$('cst').hidden=!c;if(c)for(const k of['c1','c2','reg'])$(k).value=c.d[k]}
+return{d,set(key,val){d[key]=val;apply();try{localStorage.setItem('cat2-'+id,JSON.stringify(d))}catch(e){}}}}
+function showCustom(){const c=planes[sel].cst;$('cst').hidden=!c;if(c)if(c){$('c2').parentNode.hidden=!('c2' in c.d);for(const k in c.d)$(k).value=c.d[k]}}
 for(const k of['c1','c2','reg'])$(k).oninput=()=>{const c=planes[sel]&&planes[sel].cst;if(c)c.set(k,k=='reg'?$(k).value.toUpperCase():$(k).value)};
-function prep(scene,info){const cst=PAINT[info.id]?rigCustom(scene,info.id):null;if(info.scale){scene.scale.multiplyScalar(info.scale);scene.updateMatrixWorld(true)}const g=new T.Group(),lvl=new T.Group(),bx=new T.Box3().setFromObject(scene),c=bx.getCenter(V());scene.position.set(-c.x,0,-c.z);lvl.add(scene);const y0=lowest(lvl);lvl.rotation.x=info.tilt;const y1=lowest(lvl);lvl.rotation.x=0;lvl.position.y=-y0;g.add(lvl);g.rotation.order='YXZ';scene.traverse(o=>{if(o.isMesh)o.castShadow=true});S.add(g);
+function prep(scene,info){const cst=PAINT[info.id]?rigCustom(scene,info.id):info.id=='jet'?rigJet(scene):null;if(info.scale){scene.scale.multiplyScalar(info.scale);scene.updateMatrixWorld(true)}const g=new T.Group(),lvl=new T.Group(),bx=new T.Box3().setFromObject(scene),c=bx.getCenter(V());scene.position.set(-c.x,0,-c.z);lvl.add(scene);const y0=lowest(lvl);lvl.rotation.x=info.tilt;const y1=lowest(lvl);lvl.rotation.x=0;lvl.position.y=-y0;g.add(lvl);g.rotation.order='YXZ';scene.traverse(o=>{if(o.isMesh)o.castShadow=true});S.add(g);
 const part=re=>{const a=[];scene.traverse(o=>{if(re.test(o.name))a.push([o,o.quaternion.clone()])});return a};
 return{...info,cst,g,lvl,y0,y1,prop:part(/^Propeller$/),al:part(/^Aileron_L$/),ar:part(/^Aileron_R$/),el:part(/^Elevator/),ru:part(/^Rudder$/),fl:part(/^Flap/),gear:info.id=='jet'?rigGear(scene):null}}
 /* banner tarik di belakang pesawat */
@@ -138,14 +146,17 @@ const BL=18,BH=2.3,bgeo=new T.PlaneGeometry(BL,BH,30,1);bgeo.rotateY(Math.PI/2);
 const bcv=document.createElement('canvas');bcv.width=1024;bcv.height=132;const tf=new T.CanvasTexture(bcv),tb_=new T.CanvasTexture(bcv);tb_.repeat.x=-1;tb_.offset.x=1;tb_.wrapS=T.RepeatWrapping;for(const t of[tf,tb_]){t.encoding=T.sRGBEncoding;t.anisotropy=8}
 const banner=new T.Group();for(const[map,side]of[[tf,T.FrontSide],[tb_,T.BackSide]]){const m=new T.Mesh(bgeo,new T.MeshBasicMaterial({map,side,toneMapped:false}));m.frustumCulled=false;banner.add(m)}
 for(const y of[1.7+BH/2,1.7-BH/2])banner.add(new T.Line(new T.BufferGeometry().setFromPoints([V(0,1.4,-3.4),V(0,y,-9)]),new T.LineBasicMaterial({color:0x222222})));
-let hasBanner=false;
+let hasBanner=false,blen=BL;const bz0=bbase.slice();
 function paint(){const text=$('bt').value.trim(),st=+$('bs').value,g=bcv.getContext('2d');hasBanner=!!text||st==1;banner.visible=hasBanner;
-g.fillStyle=['#ffb000','#ffffff','#1763b6'][st];g.fillRect(0,0,1024,132);if(st==1){g.fillStyle='#d5162b';g.fillRect(0,0,1024,66)}
-g.font="700 92px 'Barlow Condensed',sans-serif";g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';if(st==1){g.lineWidth=10;g.strokeStyle='#14202b';g.strokeText(text,512,70,980)}g.fillStyle=st==0?'#14202b':'#fff';g.fillText(text,512,70,980);tf.needsUpdate=tb_.needsUpdate=true;
+const C=['#ffb000','#ffffff','#1763b6','#d5162b','#1b8a4b','#7b3fb5','#e8468a','#14202b','#ffffff','#10b5c9','#f26a1b'],F="700 92px 'Barlow Condensed',sans-serif";
+g.font=F;const w=Math.round(clamp(g.measureText(text).width+90,330,2048));if(bcv.width!==w){bcv.width=w;tf.dispose();tb_.dispose()}
+blen=w*BH/132;const P=bgeo.attributes.position;for(let i=0;i<P.count;i++){const z=-9+(bz0[i*3+2]+9)*blen/BL;bbase[i*3+2]=z;P.setZ(i,z)}P.needsUpdate=true;
+g.fillStyle=C[st];g.fillRect(0,0,w,132);if(st==1){g.fillStyle='#d5162b';g.fillRect(0,0,w,66)}
+g.font=F;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';if(st==1){g.lineWidth=10;g.strokeStyle='#14202b';g.strokeText(text,w/2,70,w-40)}g.fillStyle=[0,8].includes(st)?'#14202b':'#fff';g.fillText(text,w/2,70,w-40);tf.needsUpdate=tb_.needsUpdate=true;
 try{localStorage.setItem('banner',JSON.stringify([$('bt').value,st]))}catch(e){}}
 try{const d=JSON.parse(localStorage.getItem('banner'));if(d){$('bt').value=d[0];$('bs').value=d[1]}}catch(e){}
 $('bt').oninput=paint;$('bs').onchange=paint;paint();if(document.fonts)document.fonts.load("700 92px 'Barlow Condensed'").then(paint).catch(()=>{});
-function wave(t,pitch){const P=bgeo.attributes.position;for(let i=0;i<P.count;i++){const z=bbase[i*3+2],d=(-9-z)/BL;P.setX(i,Math.sin(z*.55+t*.009)*.6*d)}P.needsUpdate=true;banner.rotation.x=pitch}
+function wave(t,pitch){const P=bgeo.attributes.position;for(let i=0;i<P.count;i++){const z=bbase[i*3+2],d=(-9-z)/blen;P.setX(i,Math.sin(z*.55+t*.009)*.6*d)}P.needsUpdate=true;banner.rotation.x=pitch}
 const q=new T.Quaternion(),turnPart=(a,ax,v)=>a.forEach(([o,r])=>o.quaternion.copy(r).multiply(q.setFromAxisAngle(ax,v)));
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
 /* keadaan */
