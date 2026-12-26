@@ -1,6 +1,6 @@
 const $=i=>document.getElementById(i),T=THREE,C=h=>new T.Color(h).convertSRGBToLinear(),V=(x,y,z)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp;
 window.createImageBitmap=undefined;
-const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=false /* bayangan asli membuat layar hitam di sebagian HP */;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
 const S=new T.Scene();S.fog=new T.Fog(C(0xc3d6e4),600,5200);
 const cam=new T.PerspectiveCamera(60,1,1,6000);
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
@@ -121,6 +121,13 @@ let cv,x;if(src){cv=document.createElement('canvas');cv.width=cv.height=1024;x=c
 const apply=()=>{list.forEach(m=>m.color.set(d.c1).convertSRGBToLinear());if(!src)return;x.drawImage(src.userData.base,0,0);
 for(const[cx,a]of[[74,-1],[218,1]]){x.fillStyle='#f0f0f0';x.fillRect(cx-12,50,24,72);x.save();x.translate(cx,86);x.rotate(a*Math.PI/2);x.fillStyle='#0f3a60';x.font='700 17px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d.reg,0,0,70);x.restore()}src.map.needsUpdate=true};
 apply();return{d,set(k,v){d[k]=v;apply();try{localStorage.setItem('cat2-jet',JSON.stringify(d))}catch(e){}}}}
+/* pilot di kursi kiri, posisinya mengikuti kaca pintu */
+function addPilot(scene){const box=new T.Box3();scene.traverse(o=>{if(o.isMesh&&o.material.name==='Glass'&&/Door/.test(o.name+' '+o.parent.name))box.expandByObject(o)});if(box.isEmpty())return;
+const g=new T.Group(),add=(geo,col,x,y,z)=>{const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:new T.Color(col).convertSRGBToLinear()}));m.position.set(x,y,z);g.add(m);return m},B=(a,b,c)=>new T.BoxGeometry(a,b,c);
+add(new T.SphereGeometry(.14,14,12),0xd9a066,0,0,0);add(new T.SphereGeometry(.146,14,8,0,Math.PI*2,0,Math.PI*.42),0x22150d,0,.008,-.012);
+add(B(.22,.05,.03),0x111111,0,.015,.133);add(new T.TorusGeometry(.155,.022,6,14,Math.PI),0x222222,0,0,0);for(const s of[-1,1])add(B(.05,.1,.08),0x222222,s*.15,-.01,0);
+add(new T.CylinderGeometry(.13,.18,.42,10),0xf4f4f4,0,-.35,0);add(B(.04,.2,.02),0x16283c,0,-.27,.14);for(const s of[-1,1]){add(B(.09,.08,.3),0xf4f4f4,s*.17,-.34,.13);add(B(.1,.02,.06),0xe8b400,s*.11,-.17,.02)}
+const c=box.getCenter(V());g.position.set(c.x+.24,box.min.y+.25,c.z+.1);scene.add(g)}
 function rigCustom(scene,id){const[n1,n2,reg,z0]=PAINT[id],mats=[[],[]];scene.updateMatrixWorld(true);
 scene.traverse(o=>{if(o.isMesh){const n=o.material.name;if(n===n1)mats[0].push(o.material);if(n===n2)mats[1].push(o.material)}});
 const hex=a=>'#'+a[0].color.clone().convertLinearToSRGB().getHexString();
@@ -131,7 +138,7 @@ const ys=[];for(let y=.3;y<3;y+=.04)if(hit(1,y,z0)!==null)ys.push(y);const yc=ys
 for(const s of[1,-1]){const geo=new T.PlaneGeometry(1,1,24,6),P=geo.attributes.position;let last=cx+s*.35;
 for(let i=0;i<P.count;i++){const u=P.getX(i),y=yc+P.getY(i)*.34,z=z0-s*u*1.55,x=hit(s,y,z);if(x!==null)last=x;P.setXYZ(i,last+s*.015,y,z)}
 const m=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));decals.push(m)}
-decals.forEach(m=>scene.add(m));
+decals.forEach(m=>scene.add(m));addPilot(scene);
 const apply=()=>{[d.c1,d.c2].forEach((c,i)=>mats[i].forEach(m=>m.color.set(c).convertSRGBToLinear()));
 const k=new T.Color(d.c1),x=cv.getContext('2d');x.clearRect(0,0,512,112);x.font="700 96px 'Barlow Condensed',sans-serif";x.textAlign='center';x.textBaseline='middle';x.fillStyle=k.r*.3+k.g*.6+k.b*.1>.45?'#14202b':'#ffffff';x.fillText(d.reg,256,60,500);tex.needsUpdate=true};
 apply();if(document.fonts)document.fonts.load("700 96px 'Barlow Condensed'").then(apply).catch(()=>{});
