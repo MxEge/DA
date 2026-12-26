@@ -10,8 +10,12 @@ function noise(c,rx,ry){const e=document.createElement('canvas');e.width=e.heigh
 const M=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:C(c),flatShading:true},o));
 function add(g,m,x,y,z,ry){const o=new T.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;S.add(o);return o}
 const flat=(w,d,c,x,y,z,map)=>{const o=add(new T.PlaneGeometry(w,d),M(map?0xffffff:c,{map:map||null,polygonOffset:y>-.1,polygonOffsetFactor:0,polygonOffsetUnits:-4}),x,y,z);o.rotation.x=-Math.PI/2;o.receiveShadow=true;return o};
-flat(16000,16000,0,0,-.4,0,noise('#668a45',120,120));
+flat(30000,30000,0,0,-.4,0,noise('#668a45',225,225));
+/* bandara */
+const A=[{x:0,z:0,n:'Dawuhan'},{x:0,z:-3600,n:'Juanda',s:'JUANDA SURABAYA'},{x:-500,z:3000,n:'Malang',s:'ABDULRACHMAN SALEH MALANG'},{x:-4200,z:600,n:'Kediri',s:'DHOHO KEDIRI'},{x:3800,z:2400,n:'Jember',s:'NOTOHADINEGORO JEMBER'},{x:6600,z:3400,n:'Banyuwangi',s:'BANYUWANGI'}];let dest=1;
+const clear=(x,z,r)=>A.some(a=>x-a.x>-2200-r&&x-a.x<1400+r&&Math.abs(z-RZ-a.z)<r+80);
 /* landasan */
+const n0=S.children.length;
 const RZ=-110;flat(800,34,0,60,0,RZ,noise('#474d53',24,1));
 for(const[x,t,r]of[[-295,'09',-1],[415,'27',1]]){const e=document.createElement('canvas');e.width=e.height=128;const g=e.getContext('2d');g.fillStyle='#fff';g.font='bold 80px sans-serif';g.textAlign='center';g.fillText(t,64,92);const o=flat(16,16,0,x,.014,RZ,new T.CanvasTexture(e));o.material.transparent=true;o.rotation.z=r*Math.PI/2}for(let x=-320;x<=440;x+=30)flat(14,1,0xffffff,x,.012,RZ);
 for(const x of[-325,445])for(let i=-6;i<=6;i+=2)flat(22,1.6,0xffffff,x,.012,RZ+i*2.2);
@@ -31,10 +35,11 @@ const gate=(x,z)=>{bend(x,-64,x,-76,x-12,-76);bend(x,-64,x,-76,x+12,-76);if(z!==
 line(-42,14,-42,-64);gate(-42,14);
 line(12,14,12,-22);bend(12,-22,12,-30,7,-33);bend(7,-33,2,-36,2,-44);line(2,-44,2,-64);gate(2,null);line(8,14,16,14);
 line(22,-47,10,-47);bend(10,-47,2,-47,2,-55);line(22,-51,22,-43);
+const base=S.children.slice(n0),apg=A.map((a,i)=>{const g=new T.Group();g.position.set(a.x,0,a.z);base.forEach(o=>g.add(i?o.clone():o));S.add(g);return g});
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const hills=[];for(let i=0;i<70;i++){const a=rnd()*6.283,d=900+rnd()*2600,h=80+rnd()*380,r=h*(1+rnd()),x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(z-RZ)<r+80)continue;hills.push({x,z,h,r});const g=new T.ConeGeometry(r,h,22,9,true),P=g.attributes.position,col=[];for(let j=0;j<P.count;j++){const px=P.getX(j),py=P.getY(j),pz=P.getZ(j),f=py/h+.5,w=1+Math.sin(Math.atan2(px,pz)*5+i+f*9)*.13+Math.sin(Math.atan2(px,pz)*11+f*23)*.07;P.setXYZ(j,px*w,py,pz*w);const c=C(h>300&&f>.68+Math.sin(px)*.05?0xeef3f6:f>.45&&h>200?0x77756d:f>.2?0x4d7040:0x5c8243);col.push(c.r,c.g,c.b)}g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();add(g,M(0xffffff,{vertexColors:true}),x,h/2-1,z)}
-const tr=new T.InstancedMesh(new T.ConeGeometry(3,11,6),M(0x2f6136),2200),m4=new T.Matrix4();let n=0;
-const trees=[];while(n<2200){const x=(rnd()-.5)*4000,z=(rnd()-.5)*4000;if(x>-450&&x<560&&z>-200&&z<140)continue;m4.makeTranslation(x,5,z);trees.push([x,z]);tr.setMatrixAt(n++,m4)}S.add(tr);
+const hills=[];for(let i=0;i<260;i++){const h=80+rnd()*340,r=h*(1+rnd()),x=-7000+rnd()*16000,z=-6500+rnd()*13000;if(clear(x,z,r))continue;hills.push({x,z,h,r});const g=new T.ConeGeometry(r,h,22,9,true),P=g.attributes.position,col=[];for(let j=0;j<P.count;j++){const px=P.getX(j),py=P.getY(j),pz=P.getZ(j),f=py/h+.5,w=1+Math.sin(Math.atan2(px,pz)*5+i+f*9)*.13+Math.sin(Math.atan2(px,pz)*11+f*23)*.07;P.setXYZ(j,px*w,py,pz*w);const c=C(h>300&&f>.68+Math.sin(px)*.05?0xeef3f6:f>.45&&h>200?0x77756d:f>.2?0x4d7040:0x5c8243);col.push(c.r,c.g,c.b)}g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();add(g,M(0xffffff,{vertexColors:true}),x,h/2-1,z)}
+const tr=new T.InstancedMesh(new T.ConeGeometry(3,11,6),M(0x2f6136),6000),m4=new T.Matrix4();let n=0;
+const trees=[];while(n<6000){const x=-6000+rnd()*14500,z=-5500+rnd()*11000;if(A.some(a=>x-a.x>-450&&x-a.x<560&&z-a.z>-200&&z-a.z<140))continue;m4.makeTranslation(x,5,z);trees.push([x,z]);tr.setMatrixAt(n++,m4)}S.add(tr);
 flat(520,340,0x3f86b5,-300,-.2,650);
 const cg=new T.IcosahedronGeometry(1,1),cm=M(0xffffff,{transparent:true,opacity:.88});
 for(let i=0;i<45;i++){const x=(rnd()-.5)*6000,y=260+rnd()*240,z=(rnd()-.5)*6000;for(let j=0;j<4;j++)add(cg,cm,x+j*28,y+rnd()*8,z+rnd()*20).scale.set(30+rnd()*20,14+rnd()*8,26)}
@@ -52,23 +57,32 @@ const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
 /* keadaan */
 let tdv=0,vsp=0,flash=0,flashText='';const say=(t,n=4)=>{flashText=t;flash=n};
 let p,v,hdg,pit,rol,thr,air,flaps=0,view=0,spin=0;const k={},joy={x:0,y:0};let brake=false;
-function reset(){flaps=0;vsp=0;flash=0;$('flap').textContent='Flap: naik';p=V(-300,0,RZ);v=0;hdg=Math.PI/2;pit=rol=thr=0;air=false;$('t').value=0;$('end').hidden=true;cam.position.set(-325,9,RZ)}
+function reset(){dest=1;if($('dst'))$('dst').textContent='Tujuan: Juanda';flaps=0;vsp=0;flash=0;$('flap').textContent='Flap: naik';p=V(-300,0,RZ);v=0;hdg=Math.PI/2;pit=rol=thr=0;air=false;$('t').value=0;$('end').hidden=true;cam.position.set(-325,9,RZ)}
 let parked;function choose(i){sel=i;if(parked)boxes.splice(boxes.indexOf(parked),1);parked=new T.Box3(V(54,0,-15),V(66,3,-3));boxes.push(parked);[...$('pick').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));planes.forEach((a,j)=>{a.lvl.rotation.x=0;a.lvl.position.y=-a.y0;a.g.rotation.set(0,j==i?2.3:Math.PI,0);j==i?a.g.position.set(-300,0,RZ):a.g.position.set(60,0,-9)})}
 INFO.forEach((f,i)=>{const b=document.createElement('button');b.innerHTML=`<b>${f.name}</b><span>${f.desc}</span>`;b.onclick=()=>planes[1]&&choose(i);$('pick').append(b)});
 (async()=>{try{const ap=await load('apt');ap.position.y=-2;const asphalt=new T.MeshLambertMaterial({color:C(0x50565c)});ap.traverse(o=>{if(!o.isMesh)return;const n=o.material.name;if(/Grass_Field|^Apron$|Pavement|Taxiway|Road_Asphalt/.test(n))o.material=asphalt;else if(/Line|Apron_(Yellow|Red)/.test(n))Object.assign(o.material,{polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-4})});S.add(ap);ap.updateMatrixWorld(true);ap.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
 ap.traverse(o=>{if(o.parent&&o.parent.name==='Airport_Gate_And_Apron'&&!/Ground|Edge_Light/.test(o.name))boxes.push(new T.Box3().setFromObject(o))});
 await document.fonts.load("700 100px 'Barlow Condensed'").catch(()=>{});
 const e=document.createElement('canvas');e.width=1024;e.height=160;const g=e.getContext('2d');g.fillStyle='#0c1b2a';g.fillRect(0,0,1024,160);g.fillStyle='#ffb000';g.fillRect(0,146,1024,14);g.fillStyle='#fff';g.font="700 116px 'Barlow Condensed',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText('DAWUHAN AIRPORT',512,78,980);
-const tex=new T.CanvasTexture(e);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;const term=new T.Box3().setFromObject(ap.getObjectByName('Terminal_Pier_0')),tc=term.getCenter(V()),sg=add(new T.PlaneGeometry(52,8.1),new T.MeshBasicMaterial({map:tex,toneMapped:false}),tc.x,term.max.y+5,term.min.z+1,Math.PI);
+const n1=S.children.length;const tex=new T.CanvasTexture(e);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;const term=new T.Box3().setFromObject(ap.getObjectByName('Terminal_Pier_0')),tc=term.getCenter(V()),sg=add(new T.PlaneGeometry(52,8.1),new T.MeshBasicMaterial({map:tex,toneMapped:false}),tc.x,term.max.y+5,term.min.z+1,Math.PI);
 add(new T.BoxGeometry(52.4,8.5,.5),M(0x39444d),tc.x,term.max.y+5,term.min.z+1.35);
 for(const x of[-22,22])add(new T.BoxGeometry(.6,5,.6),M(0x39444d),tc.x+x,term.max.y+1,term.min.z+1.4);boxes.push(new T.Box3().setFromObject(sg).expandByScalar(.5));
+const signs=S.children.slice(n1),n2=boxes.length,base2=boxes.slice(0,n2);
+A.forEach((a,i)=>{if(!i){apg[0].add(ap,...signs);return}
+const c=document.createElement('canvas');c.width=1024;c.height=160;const g=c.getContext('2d');g.fillStyle='#0c1b2a';g.fillRect(0,0,1024,160);g.fillStyle='#ffb000';g.fillRect(0,146,1024,14);g.fillStyle='#fff';g.font="700 100px 'Barlow Condensed',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(a.s,512,78,980);
+const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.anisotropy=8;apg[i].add(ap.clone(true));
+signs.forEach(o=>{const m=o.clone();if(o===sg)m.material=new T.MeshBasicMaterial({map:tx,toneMapped:false});apg[i].add(m)});
+boxes.push(...base2.map(b=>b.clone().translate(V(a.x,0,a.z))))});
 for(const f of INFO)planes.push(prep(await load(f.id),f));reset();choose(0);$('go').disabled=false;$('go').textContent='Mulai terbang'}catch(e){$('go').textContent='Gagal memuat. Muat ulang halaman.';console.error(e)}})();
 /* suara */
 let ac,osc,osc2,gain,mute=false;function audio(){if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();osc.type='sawtooth';const f=ac.createBiquadFilter();f.frequency.value=1600;gain=ac.createGain();gain.gain.value=0;osc2=ac.createOscillator();osc2.type='square';const cp=ac.createDynamicsCompressor();osc2.connect(f);osc.connect(f).connect(gain).connect(cp).connect(ac.destination);osc.start();osc2.start()}
 $('go').onclick=()=>{setAuto(null);reset();state='fly';$('menu').hidden=true;$('hud').hidden=false;audio();document.activeElement.blur()};
 $('back').onclick=()=>{setAuto(null);state='menu';reset();choose(sel);$('menu').hidden=false;$('hud').hidden=true};
 let auto=null,leg=0;function setAuto(m){auto=m;leg=0;$('to').classList.toggle('on',m=='to');$('ld').classList.toggle('on',m=='ld')}
-$('to').onclick=()=>{if(air||state!='fly')return;if(Math.abs(p.z-RZ)>14||p.x<-340||p.x>100||Math.sin(hdg)<.9){reset();say('Pesawat dipindahkan ke awal landasan')}flaps=0;$('flap').textContent='Flap: naik';setAuto('to')};
+$('to').onclick=()=>{if(air||state!='fly')return;const i=near(),B=A[i],lx=p.x-B.x;
+if(Math.abs(p.z-B.z-RZ)>14||lx<-340||lx>100||Math.sin(hdg)<.9){const keep=dest;reset();dest=keep;p.set(B.x-300,0,B.z+RZ);cam.position.set(B.x-325,9,B.z+RZ);say('Pesawat dipindahkan ke awal landasan')}
+if(dest==i)dest=(i+1)%A.length;showDest();flaps=0;$('flap').textContent='Flap: naik';setAuto('to')};
+const showDest=()=>$('dst').textContent='Tujuan: '+A[dest].n;$('dst').onclick=()=>{dest=(dest+1)%A.length;if(!air&&dest==near())dest=(dest+1)%A.length;leg=0;showDest()};
 $('btns').addEventListener('click',e=>e.target.blur());$('ld').onclick=e=>{e.target.blur();if(air)setAuto(auto=='ld'?null:'ld')};
 $('again').onclick=()=>{setAuto(null);reset();state='fly';$('again').blur()};
 const toggleFlap=()=>{flaps^=1;$('flap').textContent='Flap: '+(flaps?'turun':'naik')};
@@ -83,25 +97,26 @@ const st=$('stick');function move(e){if(!st.hasPointerCapture(e.pointerId))retur
 const knob=()=>$('knob').style.transform=`translate(${joy.x*30}px,${joy.y*30}px)`;
 st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);move(e)};st.onpointermove=move;st.onpointerup=st.onpointercancel=()=>{joy.x=joy.y=0;knob()};
 function crash(t){state='end';setAuto(null);v=0;brake=false;$('msg').hidden=true;$('why').textContent=t;$('end').hidden=false}
+const near=()=>A.reduce((m,a,i)=>Math.hypot(p.x-a.x,p.z-a.z)<Math.hypot(p.x-A[m].x,p.z-A[m].z)?i:m,0);
 const ground=(x,z)=>hills.reduce((m,h)=>Math.max(m,h.h*(1-Math.hypot(x-h.x,z-h.z)/h.r)),0);
 function fly(dt,a){
 let up=clamp((k.ArrowUp||0)-(k.ArrowDown||0)-joy.y,-1,1),rt=clamp((k.ArrowRight||0)-(k.ArrowLeft||0)+joy.x,-1,1),br=brake||k.Space,apit=null,note='';
 if(k.KeyW||k.KeyS)thr=clamp(thr+((k.KeyW||0)-(k.KeyS||0))*dt*.6,0,1);
 if(auto&&(Math.abs(up)>.3||Math.abs(rt)>.3||k.KeyW||k.KeyS||br))setAuto(null);
 const steer=h=>clamp(-Math.atan2(Math.sin(h-hdg),Math.cos(h-hdg))*1.6,-1,1);
-const onRunway=Math.abs(p.z-RZ)<18&&p.x>-342&&p.x<462||p.z>-94&&p.z<62&&p.x>-330&&p.x<110;
-if(auto=='to'){note='Lepas landas otomatis';thr=1;rt=steer(air?Math.PI/2:Math.atan2(150,RZ-p.z));apit=air||v>=a.vr*1.25?.2:0;if(p.y>220){thr=.7;setAuto(null);say('Kendali kembali ke Anda')}}
-if(auto=='ld'){
-if(!leg&&p.y<125&&Math.hypot(p.x+1500,p.z-RZ)<300)leg=1;
-if(leg&&air&&(p.x>150||p.x>-460&&(Math.abs(p.z-RZ)>35||p.y>75))){leg=0;say('Belum lurus, mengulang pendekatan')}
+const B=A[near()],ox0=p.x-B.x,oz0=p.z-B.z,onRunway=Math.abs(oz0-RZ)<18&&ox0>-342&&ox0<462||oz0>-94&&oz0<62&&ox0>-330&&ox0<110;
+if(auto=='to'){note='Lepas landas otomatis';thr=1;rt=steer(air?Math.PI/2:Math.atan2(150,A[near()].z+RZ-p.z));apit=air||v>=a.vr*1.25?.2:0;if(p.y>220){thr=.7;setAuto(null);say('Kendali kembali ke Anda')}}
+if(auto=='ld'){const D=A[dest],lx=p.x-D.x,side=p.z-D.z-RZ;
+if(!leg&&p.y<125&&Math.hypot(lx+1500,side)<300)leg=1;
+if(leg&&air&&(lx>150||lx>-460&&(Math.abs(side)>35||p.y>75))){leg=0;say('Belum lurus, mengulang pendekatan')}
 let tx=-1500,tz=RZ,alt=90;
-if(leg){tx=p.x+320;alt=p.x<-230?clamp((-230-p.x)*.11,0,90):-4;flaps=p.x>-800?1:0;$('flap').textContent='Flap: '+(flaps?'turun':'naik')}
-else for(const d of Math.hypot(p.x+1500,p.z-RZ)<700?[0,100]:[0,200,450,700]){const g=ground(p.x+Math.sin(hdg)*d,p.z+Math.cos(hdg)*d);if(g>1)alt=Math.max(alt,g+90)}
-note=leg?'Mendekati landasan 09':'Menuju jalur pendaratan';rt=steer(Math.atan2(tx-p.x,tz-p.z));
-const goal=a.vr*(leg?1.3:1.5);thr=clamp(goal/(a.max*(flaps?.8:1)),0,1);if(air&&v>goal*1.12)br=true;
-apit=Math.asin(clamp((alt-p.y)*.5-(leg&&p.x<-230&&p.y<88?.11*v:0),leg?-4.5:-8,12)/Math.max(v,20));
-if(!air){thr=0;br=true;apit=0;note='Mengerem';if(v<1){setAuto(null);say('Mendarat dengan selamat')}}}
-if(Math.hypot(p.x,p.z)>4200){rt=steer(Math.atan2(-p.x,-p.z));note='Batas area, pesawat berbalik'}
+if(leg){tx=lx+320;alt=lx<-230?clamp((-230-lx)*.11,0,90):-4;flaps=lx>-800?1:0;$('flap').textContent='Flap: '+(flaps?'turun':'naik')}
+else for(const d of Math.hypot(lx+1500,side)<700?[0,100]:[0,200,450,700]){const g=ground(p.x+Math.sin(hdg)*d,p.z+Math.cos(hdg)*d);if(g>1)alt=Math.max(alt,g+90)}
+note=leg?'Mendekati '+D.n:'Menuju '+D.n;rt=steer(Math.atan2(D.x+tx-p.x,D.z+tz-p.z));
+const goal=a.vr*(leg?1.3:Math.hypot(lx+1500,side)>900?2.6:1.5);thr=clamp(goal/(a.max*(flaps?.8:1)),0,1);if(air&&v>goal*1.12)br=true;
+apit=Math.asin(clamp((alt-p.y)*.5-(leg&&p.x-A[dest].x<-230&&p.y<88?.11*v:0),leg?-4.5:-8,12)/Math.max(v,20));
+if(!air){thr=0;br=true;apit=0;note='Mengerem';if(v<1){setAuto(null);say('Selamat datang di '+A[dest].n)}}}
+if(Math.hypot(p.x-1000,p.z)>8500){rt=steer(Math.atan2(1000-p.x,-p.z));note='Batas area, pesawat berbalik'}
 const vr=a.vr*(flaps?.85:1),want=thr*a.max*(flaps?.8:1);
 const v0=v;v+=((want-v)*(want>v?.22:.09)-Math.sin(pit)*9.8*.8)*dt;if(auto=='to'&&!air)v=Math.min(v0+a.vr*1.25/7*dt+.0001,a.max);
 if(auto=='ld'&&!air){tdv=tdv||v;v=v0-tdv/8.5*dt}else{tdv=0;if(br)v-=(air?6:14)*dt}
@@ -134,9 +149,9 @@ function draw(){G.clearRect(0,0,720,110);const h=Math.round(((180-hdg*180/Math.P
 [['km/j',Math.round(v*3.6)],['meter',Math.round(p.y)],['arah',String(h).padStart(3,'0')+'°'],['naik m/s',(vsp>0?'+':'')+vsp.toFixed(1)]].forEach(([l,n],i)=>{txt(G,l,90+i*180,34,28,'#a9bccd');txt(G,n,90+i*180,94,58)});
 N.clearRect(0,0,256,256);N.save();N.translate(128,128);N.rotate(hdg-Math.PI);const m=.07,px=x=>(x-p.x)*m,pz=z=>(z-p.z)*m;
 for(const q of hills){N.fillStyle='#5d7568';N.beginPath();N.arc(px(q.x),pz(q.z),q.r*m,0,7);N.fill()}
-N.fillStyle='#fff';N.fillRect(px(-340),pz(RZ)-3,800*m,6);N.fillRect(px(-320),pz(-76)-1,420*m,2);for(const x of[-320,100])N.fillRect(px(x)-1,pz(-110),2,34*m);N.fillStyle='#8fa3b5';N.fillRect(px(-80),pz(-60),160*m,120*m);N.restore();
-let dx=-p.x,dz=RZ-p.z,d=Math.hypot(dx,dz),r=Math.atan2(dx,dz)-hdg;const e=Math.min(d*m,105);N.fillStyle='#ffb000';N.beginPath();N.arc(128-Math.sin(r)*e,128-Math.cos(r)*e,8,0,7);N.fill();
-N.fillStyle='#fff';N.beginPath();N.moveTo(128,112);N.lineTo(139,142);N.lineTo(117,142);N.fill();txt(N,'DAWUHAN',128,34,24,'#ffb000');txt(N,d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km',128,228,28)}
+for(const q of A){N.fillStyle='#fff';N.fillRect(px(q.x-340),pz(q.z+RZ)-3,800*m,6);N.fillStyle='#8fa3b5';N.fillRect(px(q.x-80),pz(q.z-60),160*m,120*m)}N.restore();
+let dx=A[dest].x-p.x,dz=A[dest].z+RZ-p.z,d=Math.hypot(dx,dz),r=Math.atan2(dx,dz)-hdg;const e=Math.min(d*m,105);N.fillStyle='#ffb000';N.beginPath();N.arc(128-Math.sin(r)*e,128-Math.cos(r)*e,8,0,7);N.fill();
+N.fillStyle='#fff';N.beginPath();N.moveTo(128,112);N.lineTo(139,142);N.lineTo(117,142);N.fill();txt(N,A[dest].n.toUpperCase(),128,34,24,'#ffb000');txt(N,d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km',128,228,28)}
 let last=0;R.setAnimationLoop(t=>{const dt=Math.min((t-last)/1000,.05);last=t;const a=planes[sel];if(!a||planes.length<2){R.render(S,cam);return}
 if(state=='fly')fly(dt,a);
 spin+=dt*(state=='fly'?8+thr*45:0);turnPart(a.prop,Z,spin);turnPart(a.fl,X,flaps*.5);
@@ -149,4 +164,5 @@ want.y=Math.max(want.y,1.5);cam.position.lerp(want,1-Math.exp(-dt*(view==2?20:7)
 draw()}
 if(ac){osc.frequency.value=70+thr*90+v*.4;osc2.frequency.value=osc.frequency.value*2.01;gain.gain.value=mute||state!='fly'?0:.16+thr*.22}
 const c=state=='menu'?V(-300,0,RZ):p;sun.target.position.copy(c);sun.position.copy(c).add(V(-133,200,-80));sky.position.copy(cam.position);
+apg.forEach((g,i)=>g.visible=Math.hypot(cam.position.x-A[i].x,cam.position.z-A[i].z)<3800);
 R.render(S,cam)});
