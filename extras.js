@@ -44,4 +44,6 @@ const wrap=document.createElement('div');wrap.id='asap';fc.setAttribute('aria-la
 /* bayangan lembut di tanah, pengganti bayangan asli */
 const bay=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex,color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}));bay.rotation.order='YXZ';bay.rotation.x=-Math.PI/2;S.add(bay);
 (function teduh(){requestAnimationFrame(teduh);const a=planes[sel];bay.visible=!!a;if(!a)return;const q2=a.g.position,jet=a.id=='jet';bay.position.set(q2.x,.08,q2.z);bay.rotation.y=a.g.rotation.y;bay.scale.set(jet?18:11,jet?24:9,1);bay.material.opacity=.45*Math.max(0,1-q2.y/60)})();
+/* mendatar: tombol berbaris di kiri peta, menu paling kanan */
+(function baris(){requestAnimationFrame(baris);const r=$('map').getBoundingClientRect();if(!r.width)return;const st=$('side').style;st.setProperty('--ya',(r.top+(r.height-48)/2)+'px');st.setProperty('--ka',(innerWidth-r.left+8)+'px')})();
 })();
