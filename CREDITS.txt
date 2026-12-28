@@ -9,3 +9,6 @@ Perubahan: hanya versi detail rendah yang dipakai, warna diubah.
 
 "Executive Twin Turboprop" oleh vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
 Perubahan: hanya versi detail rendah yang dipakai, warna diubah.
+
+- "SeaPlane Cessna 172" by KOG_THORNS (https://sketchfab.com/ioai25312), CC BY 4.0, https://sketchfab.com/3d-models/seaplane-cessna-172-3924196d2ccf42c0ac8458d8f16a7910 (diubah: warna dan ukuran)
+- "Light Turbine Helicopter" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 (diubah: warna)
